@@ -10,14 +10,14 @@ import {
 } from "../lib/sensorFoodMappers";
 import { TABLE_FOOD } from "../lib/tables";
 
-const order = ["breakfast", "lunch", "dinner", "snack"] as const;
+const order = ["food", "food", "food", "food"] as const;
 
 function inferMealSlot(loggedAt: string): (typeof order)[number] {
   const h = new Date(loggedAt).getHours();
-  if (h < 11) return "breakfast";
-  if (h < 16) return "lunch";
-  if (h < 21) return "dinner";
-  return "snack";
+  if (h < 11) return "food";
+  if (h < 16) return "food";
+  if (h < 21) return "food";
+  return "food";
 }
 
 export function NutritionPage() {

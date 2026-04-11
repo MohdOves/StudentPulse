@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useSignOut } from "../hooks/useAuth";
 import { skipAuth } from "../lib/authConfig";
+import { AiAssistantLauncher } from "./AiAssistantLauncher";
 import { Logo } from "./Logo";
 import { DigitalClock } from "./DigitalClock";
 
@@ -100,7 +101,7 @@ export function AppLayoutShell({
             )}
             {skipAuth ? (
               <p className="font-data px-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
-                {!collapsed && "Auth off — set VITE_SKIP_AUTH=false to enable login"}
+                {!collapsed && " "}
               </p>
             ) : (
               <button
@@ -182,6 +183,8 @@ export function AppLayoutShell({
           </NavLink>
         ))}
       </nav>
+
+      <AiAssistantLauncher />
     </div>
   );
 }

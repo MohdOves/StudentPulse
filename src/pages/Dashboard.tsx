@@ -25,7 +25,6 @@ import { ActivityRing } from "../components/gauges/ActivityRing";
 import { SemicircleGauge } from "../components/gauges/SemicircleGauge";
 import { SweepGauge270 } from "../components/gauges/SweepGauge270";
 import { supabase, supabaseConfigured } from "../lib/supabase";
-import { MOCK_STRESS } from "../lib/mockData";
 import {
   coerceSensorRow,
   gasToAirIndex,
@@ -33,7 +32,11 @@ import {
   sensorRowToEnvCard,
   type FoodRow,
 } from "../lib/sensorFoodMappers";
-import { TABLE_FOOD, TABLE_SENSOR } from "../lib/tables";
+import {
+  type StudySessionRow,
+  studySessionToDashboardStress,
+} from "../lib/stress";
+import { TABLE_FOOD, TABLE_SENSOR, TABLE_STUDY_SESSIONS } from "../lib/tables";
 import {
   activityScore,
   environmentScore,
@@ -77,13 +80,13 @@ export function Dashboard() {
   const [aqiSpark, setAqiSpark] = useState<number[]>([]);
 
   const [stress, setStress] = useState({
-    score: MOCK_STRESS.stress_score,
-    level: MOCK_STRESS.stress_level as "Low" | "Medium" | "High" | "Critical",
-    marks: MOCK_STRESS.marks_obtained,
-    total: MOCK_STRESS.total_marks,
-    hours: MOCK_STRESS.hours_studied,
-    att: MOCK_STRESS.attendance_percent,
-    at: MOCK_STRESS.recorded_at,
+    score: 0,
+    level: "Low" as "Low" | "Medium" | "High" | "Critical",
+    marks: 0,
+    total: 100,
+    hours: 0,
+    att: 0,
+    at: new Date().toISOString(),
   });
 
   const [activity, setActivity] = useState({
@@ -205,29 +208,24 @@ export function Dashboard() {
         setAqiSpark([]);
       }
 
-      if (!uid) {
-        setAct7(Array.from({ length: 7 }, () => 0));
-        return;
-      }
-
-      const { data: s } = await supabase
-        .from("stress_records")
+      const { data: latestStudy, error: studyErr } = await supabase
+        .from(TABLE_STUDY_SESSIONS)
         .select("*")
-        .eq("student_id", uid)
-        .order("recorded_at", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (s) {
-        setStress({
-          score: s.stress_score,
-          level: s.stress_level as typeof stress.level,
-          marks: s.marks_obtained,
-          total: s.total_marks,
-          hours: s.hours_studied,
-          att: s.attendance_percent,
-          at: s.recorded_at,
-        });
+      if (import.meta.env.DEV && studyErr) {
+        console.warn("[Dashboard] study_sessions:", studyErr.message);
+      }
+
+      if (latestStudy) {
+        setStress(studySessionToDashboardStress(latestStudy as StudySessionRow));
+      }
+
+      if (!uid) {
+        setAct7(Array.from({ length: 7 }, () => 0));
+        return;
       }
 
       const { data: a } = await supabase
