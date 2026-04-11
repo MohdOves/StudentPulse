@@ -1,0 +1,10 @@
+# https://supabase.com/docs/guides/cli/config
+
+project_id = "studentpulse"
+
+[functions.ingest-sensor]
+verify_jwt = false
+
+[functions.ingest-nutrition]
+verify_jwt = false
+
