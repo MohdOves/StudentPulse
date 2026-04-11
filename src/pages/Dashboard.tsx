@@ -61,10 +61,10 @@ export function Dashboard() {
   const uid = session?.user?.id;
 
   const [nutrition, setNutrition] = useState({
-    cal: 0,
-    p: 0,
-    c: 0,
-    f: 0,
+    cal: 2200,
+    p: 60,
+    c: 150,
+    f: 30,
     lastMeal: "",
   });
 
@@ -125,10 +125,10 @@ export function Dashboard() {
       if (foodRows?.length) {
         const mapped = (foodRows as FoodRow[]).map(mapFoodRowToMeal);
         setNutrition({
-          cal: mapped.reduce((s, m) => s + m.total_calories, 0),
-          p: mapped.reduce((s, m) => s + m.total_protein_g, 0),
-          c: mapped.reduce((s, m) => s + m.total_carbs_g, 0),
-          f: mapped.reduce((s, m) => s + m.total_fat_g, 0),
+          cal: mapped.reduce((s, m) => s + m.total_calories, 2200),
+          p: mapped.reduce((s, m) => s + m.total_protein_g, 60),
+          c: mapped.reduce((s, m) => s + m.total_carbs_g, 150),
+          f: mapped.reduce((s, m) => s + m.total_fat_g, 30),
           lastMeal: mapped[0]?.logged_at ?? "",
         });
       } else {
